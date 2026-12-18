@@ -70,13 +70,9 @@ function atualizarCarrinho() {
         return;
     }
 
-    let total = 0;
-
     itensCarrinho.innerHTML = carrinho.map((item) => {
 
-        const subtotal = item.preco * item.quantidade;
-
-        total += subtotal;
+    const subtotal = item.preco * item.quantidade;
 
         return `
             <div class="item-carrinho">
@@ -114,6 +110,7 @@ function atualizarCarrinho() {
         `;
 
     }).join("");
+    const total = calcularTotal();
 
     totalElemento.textContent = formatarPreco(total);
 
@@ -164,17 +161,14 @@ itensCarrinho.addEventListener("click", (event) => {
 // Calculando o total do pedido
 function calcularTotal() {
 
-    let total = 0;
+    return carrinho.reduce((soma, item) => {
 
-    carrinho.forEach((item) => {
+        return soma + item.preco * item.quantidade;
 
-        total += item.preco * item.quantidade;
-
-    });
-
-    return total;
+    }, 0);
 
 }
+
 
 // Finalizando o pedido pelo WhatsApp
 botaoFinalizar.addEventListener("click", () => {
@@ -212,3 +206,31 @@ botaoFinalizar.addEventListener("click", () => {
 
 // Inicializando o carrinho
 atualizarCarrinho();
+
+// Filtro do cardápio por categoria
+const botoesFiltro = document.querySelectorAll(".filtro");
+const produtosCardapio = [...document.querySelectorAll(".produto")];
+
+botoesFiltro.forEach((botao) => {
+
+    botao.addEventListener("click", () => {
+
+        const filtro = botao.dataset.filtro;
+
+        const visiveis = produtosCardapio.filter((produto) => {
+
+            const categoria = produto.dataset.categoria || "lanches";
+
+            return filtro === "todos" || categoria === filtro;
+
+        });
+
+        produtosCardapio.forEach((produto) => {
+
+            produto.style.display = visiveis.includes(produto) ? "" : "none";
+
+        });
+
+    });
+
+});
